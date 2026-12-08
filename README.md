@@ -1,166 +1,58 @@
-# Disease Prediction System
+# Multimodal Disease Prediction (symptoms + OCR of medical documents)
 
-AI-powered web application for disease prediction using machine learning.
+A Flask web app that predicts the most likely disease from symptoms, which can be entered two ways:
+- **Symptom checklist:** pick from 132 symptoms (searchable).
+- **Document upload:** upload a prescription, lab note or report (image or PDF). The app extracts the text with **EasyOCR / Tesseract** and matches it against the symptom list.
 
-## Setup
+A **Random Forest** model returns the top 3 likely conditions with confidence scores.
 
-1. Install dependencies:
+![Python](https://img.shields.io/badge/Python-Flask-000000?logo=flask&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/ML-scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
+![OCR](https://img.shields.io/badge/OCR-EasyOCR%20%7C%20Tesseract-blue)
+
+> ⚠️ Educational project only. Not a medical device, and not a substitute for professional diagnosis.
+
+## Results
+
+| Split | Accuracy | Macro-F1 |
+|---|---|---|
+| Validation (hold-out from Training.csv) | 1.000 | 1.000 |
+| **Test set (Testing.csv, 42 cases)** | **0.976** | **0.984** |
+
+From `disease-prediction.ipynb`: Random Forest, `n_estimators=100`, chosen with `GridSearchCV`.
+
+**Caveat:** the training data has only 304 unique symptom patterns among its 4,920 rows. That's why validation accuracy is perfect, and why the 42-case test set is the honest number. Real patient data would be much harder.
+
+![Confusion matrix (validation)](docs/confusion_matrix_validation.png)
+
+## How it works
+
+1. **Data:** 41 diseases and 132 binary symptom columns (`Training.csv`, `Testing.csv`).
+2. **Model:** a Random Forest trained in `disease-prediction.ipynb`, saved as `disease_model.pkl`, with `label_encoder.pkl` and `symptom_names.pkl`. If the pickles are missing, `app.py` retrains from `Training.csv`.
+3. **Input:**
+   - Checklist: selected symptoms become a 132-length binary vector.
+   - Upload (`POST /upload`): image or PDF, then OCR (EasyOCR, Tesseract; `pdf2image` for PDFs), then text-to-symptom matching.
+4. **Prediction** (`POST /predict`): returns the top 3 diseases with probabilities.
+
+## Run locally
+
 ```bash
-pip install -r requirements.txt
+git clone https://github.com/mihira0512/Multimodal-disease-detection.git
+cd Multimodal-disease-detection
+pip install -r requirements.txt     # OCR also needs the tesseract and poppler system packages
+python app.py                       # http://localhost:5000
 ```
 
-2. Run the application:
-```bash
-python app.py
-```
+## Tech stack
 
-3. Open http://localhost:5000 in your browser
+Python · Flask · scikit-learn · pandas · NumPy · EasyOCR · pytesseract · pdf2image · OpenCV · HTML/CSS/JavaScript
 
-## Features
+## Related paper
 
-- Random Forest classifier with 97.6% accuracy
-- Interactive symptom selection
-- Real-time predictions with confidence scores
-- Responsive design
-- Search functionality
+"Multimodal AI for Early Disease Detection," *International Research Journal of Modernization in Engineering Technology and Science (IRJMETS)*.
 
-## Important
+## Credits
 
-⚠️ **Educational purposes only** - Not a substitute for professional medical advice.
+The symptom–disease dataset is the public [Kaggle "Disease Prediction Using Machine Learning"](https://www.kaggle.com/datasets/kaushil268/disease-prediction-using-machine-learning) dataset.
 
-## Files
-
-- `app.py` - Flask application
-- `templates/index.html` - Main template
-- `static/style.css` - Styling
-- `static/script.js` - Functionality
-- `Training.csv` - Training data
-- `Testing.csv` - Test data
-
-## Technology Stack
-
-- **Backend**: Flask (Python)
-- **Machine Learning**: scikit-learn (Random Forest)
-- **Frontend**: HTML5, CSS3, JavaScript
-- **UI Framework**: Bootstrap 5
-- **Icons**: Font Awesome
-- **Data Processing**: pandas, numpy
-
-## Installation
-
-1. **Clone or download the project files**
-
-2. **Ensure you have the required data files**:
-   - `Training.csv` - Training dataset with symptoms and diseases
-   - `Testing.csv` - Testing dataset
-
-## Usage
-
-1. **Start the application**:
-   ```bash
-   python app.py
-   ```
-
-2. **Open your web browser** and navigate to:
-   ```
-   http://localhost:5000
-   ```
-
-3. **Select symptoms** from the interactive grid
-
-4. **Click "Predict Disease"** to get instant results
-
-5. **View predictions** with confidence scores and alternative conditions
-
-## How It Works
-
-1. **Data Loading**: The application loads the training dataset and trains a Random Forest classifier
-2. **Symptom Selection**: Users select their symptoms from a comprehensive list
-3. **Feature Vector**: Selected symptoms are converted to a binary feature vector
-4. **Prediction**: The trained model predicts the most likely disease
-5. **Results**: Displays the prediction with confidence score and alternative conditions
-
-## Model Performance
-
-- **Accuracy**: 97.6% on test data
-- **Algorithm**: Random Forest Classifier
-- **Features**: 132 binary symptom features
-- **Diseases**: Multiple disease categories
-
-## Important Disclaimer
-
-⚠️ **This tool is for educational purposes only.**
-
-- The predictions are based on machine learning algorithms and should not replace professional medical advice
-- Always consult with qualified healthcare professionals for proper diagnosis and treatment
-- The system is designed as a learning tool and demonstration of AI capabilities
-
-## File Structure
-
-```
-DISEASE PREDICTION/
-├── app.py                 # Main Flask application
-├── requirements.txt       # Python dependencies
-├── README.md             # This file
-├── Training.csv          # Training dataset
-├── Testing.csv           # Testing dataset
-├── templates/
-│   └── index.html        # Main HTML template
-└── static/
-    ├── style.css         # Custom CSS styles
-    └── script.js         # JavaScript functionality
-```
-
-## Customization
-
-### Adding New Symptoms
-1. Update the `Training.csv` and `Testing.csv` files
-2. Retrain the model by running the application
-
-### Modifying the UI
-1. Edit `templates/index.html` for layout changes
-2. Modify `static/style.css` for styling
-3. Update `static/script.js` for functionality
-
-### Model Parameters
-Adjust the Random Forest parameters in `app.py`:
-```python
-model = RandomForestClassifier(
-    n_estimators=100,      # Number of trees
-    min_samples_split=2,   # Minimum samples to split
-    random_state=67        # For reproducibility
-)
-```
-
-## Troubleshooting
-
-### Common Issues
-
-1. **Port already in use**:
-   - Change the port in `app.py`: `app.run(debug=True, port=5001)`
-
-2. **Missing dependencies**:
-   - Run: `pip install -r requirements.txt`
-
-3. **Data files not found**:
-   - Ensure `Training.csv` and `Testing.csv` are in the project directory
-
-4. **Model training errors**:
-   - Check that the CSV files have the correct format
-   - Verify all required columns are present
-
-## Contributing
-
-Feel free to contribute to this project by:
-- Reporting bugs
-- Suggesting new features
-- Improving the UI/UX
-- Enhancing the machine learning model
-
-## License
-
-This project is for educational purposes. Please ensure compliance with local regulations regarding medical software.
-
-## Contact
-
-For questions or support, please refer to the project documentation or create an issue in the repository. 
+**Author:** Mihira Puja · [LinkedIn](https://www.linkedin.com/in/mihira051214) · [GitHub](https://github.com/mihira0512)
