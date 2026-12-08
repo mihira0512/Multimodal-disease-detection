@@ -49,7 +49,7 @@ Python · Flask · scikit-learn · pandas · NumPy · EasyOCR · pytesseract · 
 
 ## Related paper
 
-"Multimodal AI for Early Disease Detection," *International Research Journal of Modernization in Engineering Technology and Science (IRJMETS)*.
+"Multimodal AI for Early Disease Detection," *International Research Journal of Modernization in Engineering Technology and Science (IRJMETS)*, Vol. 7, Issue 12, Dec 2025. DOI: [10.56726/IRJMETS88035](https://doi.org/10.56726/IRJMETS88035).
 
 ## Credits
 
